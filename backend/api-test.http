@@ -1,0 +1,655 @@
+# Labour Management System API Test File
+# Use VS Code REST Client extension to test all endpoints
+# Install: https://marketplace.visualstudio.com/items?itemName=humao.rest-client
+
+# ============================================
+# BASE CONFIGURATION
+# ============================================
+@baseUrl = http://localhost:8000/api
+@token = 3|HLWuiPTsiE3HbH0qeJ81uaGLmwSuBcCderhCGV9j111f695d
+
+# ============================================
+# HEALTH CHECK
+# ============================================
+
+### Health Check
+GET {{baseUrl}}/health
+
+# ============================================
+# AUTHENTICATION
+# ============================================
+
+### Login as Super Admin
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "admin@labourmanagement.com",
+  "password": "admin123"
+}
+
+### Login as Company Admin
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "company@example.com",
+  "password": "password123"
+}
+
+### Login as Labour
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "labour@example.com",
+  "password": "password123"
+}
+
+### Logout
+POST {{baseUrl}}/logout
+Authorization: Bearer {{token}}
+
+### Get Profile
+GET {{baseUrl}}/profile
+Authorization: Bearer {{token}}
+
+# ============================================
+# SUPER ADMIN ENDPOINTS
+# ============================================
+
+### List All Users
+GET {{baseUrl}}/v1/admin/users?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### Create User
+POST {{baseUrl}}/v1/admin/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "testuser@example.com",
+  "phone": "+1234567890",
+  "password": "password123",
+  "password_confirmation": "password123",
+  "role": "company",
+  "is_active": true
+}
+
+### Get User Details
+GET {{baseUrl}}/v1/admin/users/1
+Authorization: Bearer {{token}}
+
+### Update User
+PUT {{baseUrl}}/v1/admin/users/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Updated Name"
+}
+
+### Delete User
+DELETE {{baseUrl}}/v1/admin/users/1
+Authorization: Bearer {{token}}
+
+### List All Companies
+GET {{baseUrl}}/v1/admin/companies?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### List All Roles
+GET {{baseUrl}}/v1/admin/roles?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### List System Settings
+GET {{baseUrl}}/v1/admin/settings?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### List Subscription Plans
+GET {{baseUrl}}/v1/admin/subscription-plans
+Authorization: Bearer {{token}}
+
+### View Audit Logs
+GET {{baseUrl}}/v1/admin/audit-logs?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### List Payment Credentials
+GET {{baseUrl}}/v1/admin/payment-credentials
+Authorization: Bearer {{token}}
+
+### Add Payment Credential
+POST {{baseUrl}}/v1/admin/payment-credentials
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "gateway_name": "test_gateway",
+  "gateway_type": "payment_gateway",
+  "credentials": {
+    "api_key": "test_key",
+    "api_secret": "test_secret"
+  },
+  "is_active": true,
+  "is_test_mode": true
+}
+
+# ============================================
+# COMPANY ADMIN ENDPOINTS
+# ============================================
+
+### Get Company Profile
+GET {{baseUrl}}/v1/company/profile
+Authorization: Bearer {{token}}
+
+### Update Company Profile
+PUT {{baseUrl}}/v1/company/profile
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Updated Company Name",
+  "phone": "9876543210"
+}
+
+# ------------------------------------------
+# Labour Management
+# ------------------------------------------
+
+### List Company Labours
+GET {{baseUrl}}/v1/company/labours?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### Add Labour to Company
+POST {{baseUrl}}/v1/company/labours
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "user_id": 3,
+  "full_name": "John Doe",
+  "aadhar_number": "123456789012",
+  "pan_number": "AAAAA0000A",
+  "phone": "9876543210",
+  "address": "123 Street, City, State",
+  "city": "Mumbai",
+  "date_of_birth": "1990-01-01",
+  "gender": "male",
+  "bank_name": "State Bank of India",
+  "account_number": "123456789012",
+  "ifsc_code": "SBIN0001234",
+  "joining_date": "2026-01-15",
+  "salary": 15000.00,
+  "is_active": true
+}
+
+### Get Labour Details
+GET {{baseUrl}}/v1/company/labours/1
+Authorization: Bearer {{token}}
+
+### Get Labour Profile
+GET {{baseUrl}}/v1/company/labours/1/profile
+Authorization: Bearer {{token}}
+
+### Update Labour
+PUT {{baseUrl}}/v1/company/labours/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "full_name": "John Doe Updated",
+  "phone": "9876543211"
+}
+
+# ------------------------------------------
+# Attendance Management
+# ------------------------------------------
+
+### List Attendance Records
+GET {{baseUrl}}/v1/company/attendance?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### Mark Individual Attendance
+POST {{baseUrl}}/v1/company/labours/1/mark-attendance
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "attendance_date": "2026-02-17",
+  "status": "present",
+  "check_in_time": "09:00:00",
+  "check_out_time": "18:00:00",
+  "working_hours": 8.5,
+  "overtime_hours": 0,
+  "notes": "Regular working day"
+}
+
+### Bulk Mark Attendance
+POST {{baseUrl}}/v1/company/attendance/bulk-mark
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "attendance_date": "2026-02-17",
+  "attendances": [
+    {
+      "labour_id": 1,
+      "status": "present",
+      "check_in_time": "09:00:00",
+      "check_out_time": "18:00:00",
+      "working_hours": 8.5,
+      "overtime_hours": 0
+    }
+  ]
+}
+
+### Get Attendance Summary
+GET {{baseUrl}}/v1/company/attendance/summary?date=2026-02-17
+Authorization: Bearer {{token}}
+
+### Get Labour Attendance
+GET {{baseUrl}}/v1/company/labours/1/attendance?month=2026-02
+Authorization: Bearer {{token}}
+
+# ------------------------------------------
+# Salary Management
+# ------------------------------------------
+
+### List Salary Records
+GET {{baseUrl}}/v1/company/salaries?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### Process Bulk Salaries
+POST {{baseUrl}}/v1/company/salaries/bulk-process
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "year_month": "2026-02"
+}
+
+### Process Individual Salary
+POST {{baseUrl}}/v1/company/labours/1/process-salary
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "year_month": "2026-02"
+}
+
+### Get Labour Salaries
+GET {{baseUrl}}/v1/company/labours/1/salaries
+Authorization: Bearer {{token}}
+
+# ------------------------------------------
+# Job Management
+# ------------------------------------------
+
+### List Job Posts
+GET {{baseUrl}}/v1/company/job-posts?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### Create Job Post
+POST {{baseUrl}}/v1/company/job-posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Mason Required",
+  "description": "Experienced mason needed for construction project",
+  "requirements": "2+ years experience",
+  "location": "Mumbai, Maharashtra",
+  "salary_min": 15000,
+  "salary_max": 25000,
+  "job_type": "full_time",
+  "experience_level": "intermediate",
+  "application_deadline": "2026-03-15",
+  "is_active": true
+}
+
+### List Job Applications
+GET {{baseUrl}}/v1/company/job-applications?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### Get Job Application Statistics
+GET {{baseUrl}}/v1/company/job-applications/statistics
+Authorization: Bearer {{token}}
+
+### Get Pending Applications
+GET {{baseUrl}}/v1/company/job-applications/pending
+Authorization: Bearer {{token}}
+
+### Shortlist Job Application
+POST {{baseUrl}}/v1/company/job-applications/1/shortlist
+Authorization: Bearer {{token}}
+
+### Schedule Interview
+POST {{baseUrl}}/v1/company/job-applications/1/schedule-interview
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "interview_date": "2026-02-20",
+  "interview_time": "10:00 AM",
+  "interview_location": "Company Office",
+  "notes": "Bring all documents"
+}
+
+### Approve Job Application
+POST {{baseUrl}}/v1/company/job-applications/1/approve
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "notes": "Selected for hire"
+}
+
+### Reject Job Application
+POST {{baseUrl}}/v1/company/job-applications/1/reject
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "reason": "Not meeting requirements"
+}
+
+### Extend Job Offer
+POST {{baseUrl}}/v1/company/job-applications/1/extend-offer
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "salary": 25000,
+  "start_date": "2026-03-01",
+  "notes": "Offer letter will be sent via email"
+}
+
+# ------------------------------------------
+# Leave Management
+# ------------------------------------------
+
+### List Leave Requests
+GET {{baseUrl}}/v1/company/leave-requests?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### Get Leave Request Statistics
+GET {{baseUrl}}/v1/company/leave-requests/statistics
+Authorization: Bearer {{token}}
+
+### Get Pending Leave Requests
+GET {{baseUrl}}/v1/company/leave-requests/pending
+Authorization: Bearer {{token}}
+
+### Get Leave Balance
+GET {{baseUrl}}/v1/company/leave-requests/1/balance
+Authorization: Bearer {{token}}
+
+### Approve Leave Request
+POST {{baseUrl}}/v1/company/leave-requests/1/approve
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "approval_notes": "Approved"
+}
+
+### Reject Leave Request
+POST {{baseUrl}}/v1/company/leave-requests/1/reject
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "rejection_reason": "Not approved"
+}
+
+# ------------------------------------------
+# Advances & Overtime
+# ------------------------------------------
+
+### List Labour Advances
+GET {{baseUrl}}/v1/company/labour-advances?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### Get Advance Statistics
+GET {{baseUrl}}/v1/company/labour-advances/statistics
+Authorization: Bearer {{token}}
+
+### Get Pending Advances
+GET {{baseUrl}}/v1/company/labour-advances/pending
+Authorization: Bearer {{token}}
+
+### Create Advance
+POST {{baseUrl}}/v1/company/labour-advances
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "labour_id": 1,
+  "advance_amount": 5000.00,
+  "total_installments": 3,
+  "advance_date": "2026-02-17",
+  "purpose": "Medical emergency"
+}
+
+### Approve Advance
+POST {{baseUrl}}/v1/company/labour-advances/1/approve
+Authorization: Bearer {{token}}
+
+### Reject Advance
+POST {{baseUrl}}/v1/company/labour-advances/1/reject
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "rejection_reason": "Not approved"
+}
+
+### List Labour Overtime
+GET {{baseUrl}}/v1/company/labour-overtime?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### Record Overtime
+POST {{baseUrl}}/v1/company/labour-overtime
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "labour_id": 1,
+  "overtime_date": "2026-02-17",
+  "overtime_hours": 3.5,
+  "hourly_rate": 150.00,
+  "overtime_amount": 525.00,
+  "description": "Project deadline work",
+  "status": "pending"
+}
+
+# ------------------------------------------
+# Payments
+# ------------------------------------------
+
+### List Payments
+GET {{baseUrl}}/v1/company/payments?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### Get Payment Statistics
+GET {{baseUrl}}/v1/company/payments/statistics
+Authorization: Bearer {{token}}
+
+### Create Payment
+POST {{baseUrl}}/v1/company/payments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "labour_id": 1,
+  "amount": 15300.00,
+  "currency": "INR",
+  "payment_type": "salary",
+  "gateway_name": "Bank Transfer",
+  "transaction_id": "TXN_TEST_123",
+  "reference_number": "SAL202602001",
+  "description": "February 2026 Salary Payment",
+  "status": "completed",
+  "paid_at": "2026-02-17T14:30:00Z"
+}
+
+# ------------------------------------------
+# Invoices
+# ------------------------------------------
+
+### List Invoices
+GET {{baseUrl}}/v1/company/invoices?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### Get Invoice Statistics
+GET {{baseUrl}}/v1/company/invoices-stats
+Authorization: Bearer {{token}}
+
+### Create Custom Invoice
+POST {{baseUrl}}/v1/company/invoices
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "invoice_type": "custom",
+  "invoice_date": "2026-02-17",
+  "client_name": "ABC Construction Ltd",
+  "client_address": "123 Main Street, Mumbai",
+  "client_email": "billing@abc.com",
+  "client_phone": "9876543210",
+  "description": "Professional services",
+  "items": [
+    {
+      "description": "Consulting Services",
+      "quantity": 1,
+      "rate": 10000.00,
+      "tax_rate": 18
+    }
+  ],
+  "due_date": "2026-03-17"
+}
+
+### Create Salary Invoice
+POST {{baseUrl}}/v1/company/invoices/create-salary-invoice
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "year_month": "2026-02"
+}
+
+# ------------------------------------------
+# Documents
+# ------------------------------------------
+
+### List Company Documents
+GET {{baseUrl}}/v1/company/documents?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+# ------------------------------------------
+# Subscriptions
+# ------------------------------------------
+
+### View Company Subscriptions
+GET {{baseUrl}}/v1/company/subscriptions
+Authorization: Bearer {{token}}
+
+### Get Current Subscription
+GET {{baseUrl}}/v1/company/company-subscriptions/current
+Authorization: Bearer {{token}}
+
+### Get Subscription Usage
+GET {{baseUrl}}/v1/company/company-subscriptions/usage
+Authorization: Bearer {{token}}
+
+# ============================================
+# LABOUR ENDPOINTS
+# ============================================
+
+### Get Labour Profile
+GET {{baseUrl}}/v1/labour/profile
+Authorization: Bearer {{token}}
+
+### Update Labour Profile
+PUT {{baseUrl}}/v1/labour/profile
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "phone": "9876543211",
+  "address": "Updated Address"
+}
+
+### View My Attendance
+GET {{baseUrl}}/v1/labour/attendance?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### View My Salary Records
+GET {{baseUrl}}/v1/labour/salaries?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### List My Job Applications
+GET {{baseUrl}}/v1/labour/job-applications?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### Apply for Job
+POST {{baseUrl}}/v1/labour/job-applications
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "job_post_id": 1,
+  "expected_salary": 18000.00,
+  "experience_years": 3,
+  "cover_letter": "I am interested in this position",
+  "availability_date": "2026-03-01"
+}
+
+### List My Leave Requests
+GET {{baseUrl}}/v1/labour/leave-requests?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### Submit Leave Request
+POST {{baseUrl}}/v1/labour/leave-requests
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "leave_type": "sick_leave",
+  "start_date": "2026-02-20",
+  "end_date": "2026-02-22",
+  "total_days": 3,
+  "reason": "Medical treatment required",
+  "contact_number": "9876543210"
+}
+
+### List My Documents
+GET {{baseUrl}}/v1/labour/documents?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+### List My Notifications
+GET {{baseUrl}}/v1/labour/notifications?page=1&per_page=15
+Authorization: Bearer {{token}}
+
+# ============================================
+# GENERAL ENDPOINTS
+# ============================================
+
+### Browse Available Jobs
+GET {{baseUrl}}/v1/general/job-posts?page=1&per_page=15
+
+### Get Job Details
+GET {{baseUrl}}/v1/general/job-posts/1
+
+### List System Announcements
+GET {{baseUrl}}/v1/general/notifications?page=1&per_page=15
+
+# ============================================
+# SUBSCRIPTION PLANS (ALL ROLES)
+# ============================================
+
+### Get Active Plans
+GET {{baseUrl}}/v1/general/subscription-plans
+
+### Get Plan Comparison
+GET {{baseUrl}}/v1/general/subscription-plans-comparison
